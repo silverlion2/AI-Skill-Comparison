@@ -9,18 +9,59 @@ const App = {
   activeFilter: 'all',
   searchQuery: '',
 
+  // Cached DOM refs (populated in init)
+  _dom: {},
+  // Skill lookup map for O(1) access
+  _skillMap: null,
+  // Category lookup map
+  _categoryMap: null,
+  // Scroll rAF guard
+  _scrollTicking: false,
+
+  // ── Utility: Debounce ──
+  _debounce(fn, delay) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+  },
+
   init() {
+    // Cache DOM references
+    this._dom = {
+      categoriesGrid: document.getElementById('categoriesGrid'),
+      skillsGrid: document.getElementById('skillsGrid'),
+      emptyState: document.getElementById('emptyState'),
+      premiumGrid: document.getElementById('premiumGrid'),
+      searchBar: document.getElementById('searchBar'),
+      filterBar: document.getElementById('filterBar'),
+      compareBar: document.getElementById('compareBar'),
+      compareSlotA: document.getElementById('compareSlotA'),
+      compareSlotB: document.getElementById('compareSlotB'),
+      compareBtn: document.getElementById('compareBtn'),
+      evalOverlay: document.getElementById('evalOverlay'),
+      compareOverlay: document.getElementById('compareOverlay'),
+      navbar: document.getElementById('navbar'),
+      navLinks: document.getElementById('navLinks'),
+    };
+
+    // Build lookup maps
+    this._skillMap = new Map(SKILLS.map(s => [s.id, s]));
+    this._categoryMap = new Map(CATEGORIES.map(c => [c.id, c]));
+
     this.renderCategories();
     this.renderSkills();
     this.renderPremiumShowcase();
     this.bindEvents();
     this.bindKeyboard();
+    ImportModule.init();
   },
 
   // ── Rendering ──
 
   renderCategories() {
-    const grid = document.getElementById('categoriesGrid');
+    const grid = this._dom.categoriesGrid;
     grid.innerHTML = CATEGORIES.map(cat => {
       const count = SKILLS.filter(s => s.category === cat.id).length;
       return `
@@ -34,8 +75,8 @@ const App = {
   },
 
   renderSkills(skills = null) {
-    const grid = document.getElementById('skillsGrid');
-    const emptyState = document.getElementById('emptyState');
+    const grid = this._dom.skillsGrid;
+    const emptyState = this._dom.emptyState;
     const filtered = skills || this.getFilteredSkills();
 
     if (filtered.length === 0) {
@@ -62,6 +103,7 @@ const App = {
             <div class="skill-card-author">by ${skill.author}</div>
           </div>
           <div class="skill-card-badges">
+            ${skill.userAdded ? '<span class="badge badge-user-added">📥 User Added</span>' : ''}
             ${skill.tier === 'premium'
               ? `<span class="badge badge-premium">⭐ Premium</span>`
               : '<span class="badge badge-free">Free</span>'}
@@ -85,7 +127,7 @@ const App = {
   },
 
   renderPremiumShowcase() {
-    const grid = document.getElementById('premiumGrid');
+    const grid = this._dom.premiumGrid;
     const premiumSkills = SKILLS.filter(s => s.tier === 'premium').sort((a, b) => b.qualityScore - a.qualityScore).slice(0, 6);
 
     grid.innerHTML = premiumSkills.map(skill => `
@@ -93,7 +135,7 @@ const App = {
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
           <div>
             <div class="premium-card-title">${skill.name}</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">by ${skill.author} · ${CATEGORIES.find(c => c.id === skill.category)?.name}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">by ${skill.author} · ${this._categoryMap.get(skill.category)?.name}</div>
           </div>
           <span class="score-grade grade-${skill.letterGrade}" style="font-size: 1rem; width: 36px; height: 36px;">${skill.letterGrade}</span>
         </div>
@@ -143,7 +185,7 @@ const App = {
         s.author.toLowerCase().includes(q) ||
         s.tags.some(t => t.toLowerCase().includes(q)) ||
         s.features.some(f => f.toLowerCase().includes(q)) ||
-        CATEGORIES.find(c => c.id === s.category)?.name.toLowerCase().includes(q)
+        this._categoryMap.get(s.category)?.name.toLowerCase().includes(q)
       );
     }
 
@@ -153,15 +195,18 @@ const App = {
   // ── Event Handlers ──
 
   bindEvents() {
-    // Search
-    const searchBar = document.getElementById('searchBar');
-    searchBar.addEventListener('input', (e) => {
-      this.searchQuery = e.target.value;
+    // Search (debounced)
+    const debouncedSearch = this._debounce((value) => {
+      this.searchQuery = value;
       this.renderSkills();
+    }, 200);
+
+    this._dom.searchBar.addEventListener('input', (e) => {
+      debouncedSearch(e.target.value);
     });
 
     // Filter pills
-    document.getElementById('filterBar').addEventListener('click', (e) => {
+    this._dom.filterBar.addEventListener('click', (e) => {
       const pill = e.target.closest('.filter-pill');
       if (!pill) return;
 
@@ -172,7 +217,7 @@ const App = {
     });
 
     // Category cards
-    document.getElementById('categoriesGrid').addEventListener('click', (e) => {
+    this._dom.categoriesGrid.addEventListener('click', (e) => {
       const card = e.target.closest('.category-card');
       if (!card) return;
 
@@ -203,7 +248,7 @@ const App = {
     });
 
     // Compare button
-    document.getElementById('compareBtn').addEventListener('click', () => {
+    this._dom.compareBtn.addEventListener('click', () => {
       if (this.selectedForCompare.length === 2) {
         this.openComparison();
       }
@@ -211,38 +256,43 @@ const App = {
 
     // Close evaluation
     document.getElementById('evalClose').addEventListener('click', () => {
-      document.getElementById('evalOverlay').classList.remove('visible');
+      this._dom.evalOverlay.classList.remove('visible');
     });
 
-    document.getElementById('evalOverlay').addEventListener('click', (e) => {
+    this._dom.evalOverlay.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) {
-        document.getElementById('evalOverlay').classList.remove('visible');
+        this._dom.evalOverlay.classList.remove('visible');
       }
     });
 
     // Close comparison
     document.getElementById('compareClose').addEventListener('click', () => {
-      document.getElementById('compareOverlay').classList.remove('visible');
+      this._dom.compareOverlay.classList.remove('visible');
     });
 
-    document.getElementById('compareOverlay').addEventListener('click', (e) => {
+    this._dom.compareOverlay.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) {
-        document.getElementById('compareOverlay').classList.remove('visible');
+        this._dom.compareOverlay.classList.remove('visible');
       }
     });
 
     // Mobile menu
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      document.getElementById('navLinks').classList.toggle('open');
+      this._dom.navLinks.classList.toggle('open');
     });
 
-    // Navbar scroll effect
+    // Navbar scroll effect (rAF-throttled)
     window.addEventListener('scroll', () => {
-      const navbar = document.getElementById('navbar');
-      if (window.scrollY > 50) {
-        navbar.style.background = 'rgba(10, 10, 26, 0.95)';
-      } else {
-        navbar.style.background = 'rgba(10, 10, 26, 0.85)';
+      if (!this._scrollTicking) {
+        requestAnimationFrame(() => {
+          if (window.scrollY > 50) {
+            this._dom.navbar.style.background = 'rgba(10, 10, 26, 0.95)';
+          } else {
+            this._dom.navbar.style.background = 'rgba(10, 10, 26, 0.85)';
+          }
+          this._scrollTicking = false;
+        });
+        this._scrollTicking = true;
       }
     });
 
@@ -251,7 +301,7 @@ const App = {
       link.addEventListener('click', (e) => {
         document.querySelectorAll('.navbar-links a').forEach(l => l.classList.remove('active'));
         link.classList.add('active');
-        document.getElementById('navLinks').classList.remove('open');
+        this._dom.navLinks.classList.remove('open');
       });
     });
   },
@@ -261,13 +311,13 @@ const App = {
       // ⌘K or Ctrl+K focus search
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        document.getElementById('searchBar').focus();
+        this._dom.searchBar.focus();
       }
 
       // Escape close overlays
       if (e.key === 'Escape') {
-        document.getElementById('evalOverlay').classList.remove('visible');
-        document.getElementById('compareOverlay').classList.remove('visible');
+        this._dom.evalOverlay.classList.remove('visible');
+        this._dom.compareOverlay.classList.remove('visible');
       }
     });
   },
@@ -281,11 +331,11 @@ const App = {
   },
 
   openEvaluation(skillId) {
-    const skill = SKILLS.find(s => s.id === skillId);
+    const skill = this._skillMap.get(skillId);
     if (!skill) return;
 
     RatingModule.render(skill);
-    document.getElementById('evalOverlay').classList.add('visible');
+    this._dom.evalOverlay.classList.add('visible');
   },
 
   addToCompare(skillId) {
@@ -302,10 +352,10 @@ const App = {
   },
 
   updateCompareBar() {
-    const bar = document.getElementById('compareBar');
-    const slotA = document.getElementById('compareSlotA').querySelector('.name');
-    const slotB = document.getElementById('compareSlotB').querySelector('.name');
-    const btn = document.getElementById('compareBtn');
+    const bar = this._dom.compareBar;
+    const slotA = this._dom.compareSlotA.querySelector('.name');
+    const slotB = this._dom.compareSlotB.querySelector('.name');
+    const btn = this._dom.compareBtn;
 
     if (this.selectedForCompare.length === 0) {
       bar.classList.remove('visible');
@@ -313,11 +363,11 @@ const App = {
     }
 
     bar.classList.add('visible');
-    const skillA = SKILLS.find(s => s.id === this.selectedForCompare[0]);
+    const skillA = this._skillMap.get(this.selectedForCompare[0]);
     slotA.textContent = skillA ? skillA.name : '—';
 
     if (this.selectedForCompare.length >= 2) {
-      const skillB = SKILLS.find(s => s.id === this.selectedForCompare[1]);
+      const skillB = this._skillMap.get(this.selectedForCompare[1]);
       slotB.textContent = skillB ? skillB.name : '—';
       btn.disabled = false;
       btn.style.opacity = '1';
@@ -331,12 +381,12 @@ const App = {
   openComparison() {
     if (this.selectedForCompare.length !== 2) return;
 
-    const skillA = SKILLS.find(s => s.id === this.selectedForCompare[0]);
-    const skillB = SKILLS.find(s => s.id === this.selectedForCompare[1]);
+    const skillA = this._skillMap.get(this.selectedForCompare[0]);
+    const skillB = this._skillMap.get(this.selectedForCompare[1]);
     if (!skillA || !skillB) return;
 
     ComparisonModule.render(skillA, skillB);
-    document.getElementById('compareOverlay').classList.add('visible');
+    this._dom.compareOverlay.classList.add('visible');
   },
 };
 

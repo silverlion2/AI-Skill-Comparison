@@ -392,9 +392,19 @@ const SKILLS = [
   },
 ];
 
-// Add computed fields
-SKILLS.forEach(skill => {
+/**
+ * Add computed fields (letterGrade, starRating, verdict) to a skill object.
+ * Called automatically for built-in skills; also used by ImportModule for user-added skills.
+ */
+function addComputedFields(skill) {
   skill.letterGrade = getLetterGrade(skill.qualityScore);
   skill.starRating = getStarRating(skill.qualityScore);
   skill.verdict = getVerdict(skill.qualityScore);
-});
+  return skill;
+}
+
+// Add computed fields to built-in skills
+SKILLS.forEach(addComputedFields);
+
+// Freeze categories (static), but keep SKILLS mutable for user imports
+Object.freeze(CATEGORIES);

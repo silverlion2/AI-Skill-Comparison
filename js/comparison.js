@@ -261,10 +261,12 @@ const ComparisonModule = {
   },
 
   renderFeatureComparison(skillA, skillB) {
+    const setA = new Set(skillA.features);
+    const setB = new Set(skillB.features);
     const allFeatures = [...new Set([...skillA.features, ...skillB.features])];
     return allFeatures.map(f => {
-      const aHas = skillA.features.includes(f);
-      const bHas = skillB.features.includes(f);
+      const aHas = setA.has(f);
+      const bHas = setB.has(f);
       return `
         <tr>
           <td>${f}</td>

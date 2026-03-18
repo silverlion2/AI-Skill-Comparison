@@ -8,14 +8,17 @@
   <meta property="og:title" content="SkillScope — AI Skill Comparison & Rating">
   <meta property="og:description" content="Rate and compare AI agent skills. Find premium skills that outperform the rest.">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0a0a1a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- Animated Background -->
-  <div class="bg-gradient"></div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+  <!-- Animated Background (decorative) -->
+  <div class="bg-gradient" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
 
   <!-- Navigation -->
   <nav class="navbar" id="navbar">
@@ -25,6 +28,7 @@
     <ul class="navbar-links" id="navLinks">
       <li><a href="#categories" class="active">Browse</a></li>
       <li><a href="#skills">Skills</a></li>
+      <li><a href="#import" class="nav-import">Import</a></li>
       <li><a href="#premium">Premium</a></li>
       <li><a href="https://github.com" target="_blank">GitHub ↗</a></li>
     </ul>
@@ -33,7 +37,7 @@
 
   <!-- Hero Section -->
   <section class="hero" id="hero">
-    <div class="hero-badge">
+    <div class="hero-badge" id="heroBadge">
       <span class="dot"></span>
       18 skills indexed · 6 categories
     </div>
@@ -56,6 +60,64 @@
     <button class="filter-pill" data-filter="grade-b">Grade B</button>
     <button class="filter-pill" data-filter="grade-c">Grade C+</button>
   </div>
+
+  <!-- Import Skills Section -->
+  <section class="section import-section" id="import">
+    <div class="section-header">
+      <h2>📥 Import Skills</h2>
+      <p>Upload your own skills, scan local folders, or import from GitHub
+        <span class="imported-count-badge" style="display: none;"><span id="importedCount">0</span> imported</span>
+      </p>
+    </div>
+    <div class="import-grid">
+      <!-- Drop Zone -->
+      <div class="import-card">
+        <div class="import-card-icon">📄</div>
+        <div class="import-card-title">Upload JSON</div>
+        <div class="import-card-desc">Drag & drop a skill.json file or click to browse</div>
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-icon">⬆️</div>
+          <div class="drop-zone-text">Drop file here</div>
+          <div class="drop-zone-hint">or click to browse</div>
+        </div>
+        <input type="file" id="fileInput" accept=".json" multiple hidden>
+      </div>
+
+      <!-- Scan Local Skills -->
+      <div class="import-card">
+        <div class="import-card-icon">📂</div>
+        <div class="import-card-title">Scan Local Skills</div>
+        <div class="import-card-desc">Select a folder to scan for skill.json and SKILL.md files</div>
+        <button class="btn btn-primary btn-lg import-action-btn" id="scanLocalBtn">
+          <span>🔍</span> Scan Folder
+        </button>
+        <div class="import-card-hint">Recursively scans subdirectories (max 5 levels deep)</div>
+        <input type="file" id="dirFallbackInput" webkitdirectory multiple hidden>
+      </div>
+
+      <!-- GitHub Import -->
+      <div class="import-card">
+        <div class="import-card-icon">🐙</div>
+        <div class="import-card-title">Import from GitHub</div>
+        <div class="import-card-desc">Paste a GitHub repo URL containing a skill manifest</div>
+        <div class="github-import-row">
+          <input type="text" class="github-url-input" id="githubUrlInput" placeholder="https://github.com/owner/repo">
+          <button class="btn btn-primary" id="githubImportBtn">Import</button>
+        </div>
+        <div class="import-card-hint">Looks for skill.json or SKILL.md in the repo root</div>
+      </div>
+
+      <!-- Manual Entry -->
+      <div class="import-card">
+        <div class="import-card-icon">✏️</div>
+        <div class="import-card-title">Add Manually</div>
+        <div class="import-card-desc">Fill in the details to create a custom skill entry</div>
+        <button class="btn btn-outline btn-lg import-action-btn" id="manualAddBtn">
+          <span>➕</span> Create Skill
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- Categories Section -->
   <section class="section" id="categories">
@@ -131,9 +193,125 @@
     </div>
   </div>
 
+  <!-- Manual Skill Form Overlay -->
+  <div class="manual-form-overlay" id="manualFormOverlay">
+    <div class="manual-form-panel">
+      <button class="eval-close" id="manualFormClose">✕</button>
+      <h2>➕ Add a Skill Manually</h2>
+      <form id="manualSkillForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="skillName">Skill Name *</label>
+            <input type="text" name="skillName" id="formSkillName" required placeholder="My Awesome Skill">
+          </div>
+          <div class="form-group">
+            <label for="skillId">Skill ID</label>
+            <input type="text" name="skillId" id="formSkillId" placeholder="auto-generated if empty">
+          </div>
+          <div class="form-group">
+            <label for="skillAuthor">Author</label>
+            <input type="text" name="skillAuthor" id="formSkillAuthor" placeholder="Your Name">
+          </div>
+          <div class="form-group">
+            <label for="skillCategory">Category *</label>
+            <select name="skillCategory" id="formSkillCategory" required>
+              <option value="">Select...</option>
+              <option value="news">📰 News Aggregation</option>
+              <option value="podcasts">🎙️ Podcast Analysis</option>
+              <option value="notes">📝 Note-Taking</option>
+              <option value="code">💻 Code Generation</option>
+              <option value="data">📊 Data Analysis</option>
+              <option value="automation">⚙️ Automation</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label for="skillDesc">Description</label>
+            <textarea name="skillDesc" id="formSkillDesc" rows="3" placeholder="What does this skill do?"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="skillTier">Tier</label>
+            <select name="skillTier" id="formSkillTier">
+              <option value="free">Free</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="skillTrustTier">Trust Tier</label>
+            <select name="skillTrustTier" id="formSkillTrustTier">
+              <option value="unknown">Unknown</option>
+              <option value="experimental">Experimental</option>
+              <option value="community">Community</option>
+              <option value="verified">Verified</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="skillPrice">Price</label>
+            <input type="text" name="skillPrice" id="formSkillPrice" placeholder="$9.99/mo">
+          </div>
+          <div class="form-group">
+            <label for="skillPurchaseUrl">Purchase URL</label>
+            <input type="text" name="skillPurchaseUrl" id="formSkillPurchaseUrl" placeholder="https://...">
+          </div>
+
+          <div class="form-divider full-width">📊 Scores (0–100)</div>
+          <div class="form-group">
+            <label for="skillScore">Overall Quality Score</label>
+            <input type="number" name="skillScore" id="formSkillScore" min="0" max="100" value="50">
+          </div>
+          <div class="form-group">
+            <label>Quality</label>
+            <input type="number" name="scoreQuality" min="0" max="100" value="50">
+          </div>
+          <div class="form-group">
+            <label>Popularity</label>
+            <input type="number" name="scorePopularity" min="0" max="100" value="50">
+          </div>
+          <div class="form-group">
+            <label>Maintenance</label>
+            <input type="number" name="scoreMaintenance" min="0" max="100" value="50">
+          </div>
+          <div class="form-group">
+            <label>Security</label>
+            <input type="number" name="scoreSecurity" min="0" max="100" value="50">
+          </div>
+          <div class="form-group">
+            <label>Documentation</label>
+            <input type="number" name="scoreDocumentation" min="0" max="100" value="50">
+          </div>
+
+          <div class="form-divider full-width">📝 Details (comma-separated)</div>
+          <div class="form-group full-width">
+            <label for="skillTags">Tags</label>
+            <input type="text" name="skillTags" id="formSkillTags" placeholder="tag1, tag2, tag3">
+          </div>
+          <div class="form-group full-width">
+            <label for="skillFeatures">Features</label>
+            <input type="text" name="skillFeatures" id="formSkillFeatures" placeholder="Feature 1, Feature 2">
+          </div>
+          <div class="form-group full-width">
+            <label for="skillPros">Pros</label>
+            <input type="text" name="skillPros" id="formSkillPros" placeholder="Pro 1, Pro 2">
+          </div>
+          <div class="form-group full-width">
+            <label for="skillCons">Cons</label>
+            <input type="text" name="skillCons" id="formSkillCons" placeholder="Con 1, Con 2">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('manualFormOverlay').classList.remove('visible');">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-lg">Add to Catalog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
   <script src="js/data.js"></script>
   <script src="js/rating.js"></script>
   <script src="js/comparison.js"></script>
+  <script src="js/import.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
