@@ -1,0 +1,13 @@
+title: "SkillScope — AI Skill Comparison & Rating"
+description: "Discover, rate, and compare AI agent skills side-by-side. Open-source tool with detailed benchmarks, radar charts, and premium skill showcase."
+url: "https://silverlion2.github.io"
+baseurl: "/AI-Skill-Comparison"
+logo: ""
+twitter:
+  card: summary_large_image
+social:
+  name: SkillScope
+  links:
+    - https://github.com/silverlion2/AI-Skill-Comparison
+plugins:
+  - jekyll-seo-tag
