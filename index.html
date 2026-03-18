@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillScope — Discover, Rate & Compare AI Skills</title>
+  <meta name="description" content="Compare AI agent skills side-by-side with detailed ratings, benchmarks, and reviews. Find the best skills for your workflow — free and premium.">
+  <meta property="og:title" content="SkillScope — AI Skill Comparison & Rating">
+  <meta property="og:description" content="Rate and compare AI agent skills. Find premium skills that outperform the rest.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-gradient"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-logo">
+      <span>🔬</span> SkillScope
+    </div>
+    <ul class="navbar-links" id="navLinks">
+      <li><a href="#categories" class="active">Browse</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#premium">Premium</a></li>
+      <li><a href="https://github.com" target="_blank">GitHub ↗</a></li>
+    </ul>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      18 skills indexed · 6 categories
+    </div>
+    <h1>Discover, Rate &<br><span class="gradient-text">Compare AI Skills</span></h1>
+    <p>Not all skills are created equal. See detailed ratings, side-by-side comparisons, and find premium skills that actually deliver.</p>
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-bar" id="searchBar" placeholder="Search skills by name, category, or feature..." autocomplete="off">
+      <span class="search-kbd">⌘K</span>
+    </div>
+  </section>
+
+  <!-- Filter Pills -->
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-pill active" data-filter="all">All Skills</button>
+    <button class="filter-pill" data-filter="free">🆓 Free</button>
+    <button class="filter-pill premium-filter" data-filter="premium">⭐ Premium</button>
+    <span style="color: var(--text-muted); font-size: 0.75rem;">|</span>
+    <button class="filter-pill" data-filter="grade-a">Grade A</button>
+    <button class="filter-pill" data-filter="grade-b">Grade B</button>
+    <button class="filter-pill" data-filter="grade-c">Grade C+</button>
+  </div>
+
+  <!-- Categories Section -->
+  <section class="section" id="categories">
+    <div class="section-header">
+      <h2>Browse by Category</h2>
+      <p>Click a category to filter, or browse all skills below</p>
+    </div>
+    <div class="categories-grid" id="categoriesGrid"></div>
+  </section>
+
+  <!-- Skills Section -->
+  <section class="section" id="skills">
+    <div class="section-header">
+      <h2>All Skills</h2>
+      <p>Click to evaluate · Select two to compare</p>
+    </div>
+    <div class="skills-grid" id="skillsGrid"></div>
+    <div class="empty-state" id="emptyState" style="display: none;">
+      <div class="icon">🔍</div>
+      <p>No skills match your search. Try different keywords.</p>
+    </div>
+  </section>
+
+  <!-- Premium Showcase -->
+  <section class="premium-section" id="premium">
+    <div class="section-header">
+      <h2>⭐ Premium Skills</h2>
+      <p>Verified, high-quality skills with dedicated support and regular updates</p>
+    </div>
+    <div class="premium-grid" id="premiumGrid"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-logo">🔬 SkillScope</div>
+      <p>Open-source AI skill comparison tool. Help the community find the best skills.</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com" target="_blank">GitHub</a></li>
+        <li><a href="#categories">Browse</a></li>
+        <li><a href="#premium">Premium</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Comparison Selection Bar -->
+  <div class="compare-bar" id="compareBar">
+    <div class="selected-skill" id="compareSlotA">
+      <span class="name">—</span>
+      <span class="remove" data-slot="a" title="Remove">✕</span>
+    </div>
+    <span class="vs">VS</span>
+    <div class="selected-skill" id="compareSlotB">
+      <span class="name">—</span>
+      <span class="remove" data-slot="b" title="Remove">✕</span>
+    </div>
+    <button class="btn btn-primary btn-lg" id="compareBtn">Compare Now</button>
+  </div>
+
+  <!-- Evaluation Overlay -->
+  <div class="eval-overlay" id="evalOverlay">
+    <div class="eval-panel" id="evalPanel">
+      <button class="eval-close" id="evalClose">✕</button>
+      <div id="evalContent"></div>
+    </div>
+  </div>
+
+  <!-- Comparison Overlay -->
+  <div class="compare-overlay" id="compareOverlay">
+    <div class="compare-panel" id="comparePanel">
+      <button class="eval-close" id="compareClose">✕</button>
+      <div id="compareContent"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/rating.js"></script>
+  <script src="js/comparison.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
