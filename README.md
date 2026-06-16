@@ -142,3 +142,12 @@ Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 ## 📄 License
 
 [MIT](LICENSE) © silverlion2
+
+<!-- discoverability:start -->
+## Discoverability
+
+- **Project:** SkillScope
+- **Summary:** A dashboard for discovering, rating, benchmarking, and comparing AI agent skills with side-by-side evaluations, radar charts, community reviews, and leaderboards.
+- **Primary keywords:** ai-skills, ai-agents, benchmarking, comparison, ratings, leaderboard, developer-tools, dashboard, javascript, data-visualization
+- **Use cases:** AI skill benchmarking, Side-by-side agent skill comparison, Community review and rating workflows
+<!-- discoverability:end -->
